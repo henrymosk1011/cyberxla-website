@@ -245,7 +245,7 @@ header a.back:hover, header a.back:focus-visible { opacity: 1; }
 .q-filter[hidden] { display: none; }
 .q-filter button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; background: transparent; color: var(--ink-mute); font-size: 13px; font-weight: 700; padding: 7px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background 0.2s, color 0.2s, opacity 0.2s; }
 .q-filter button .c { font-size: 11px; font-weight: 700; opacity: 0.85; }
-.q-filter button:hover:not(:disabled) { color: var(--bone); }
+.q-filter button:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--bone); }
 .q-filter button[aria-pressed="true"] { background: var(--bone); color: var(--ink); }
 .q-filter button:disabled { opacity: 0.35; cursor: default; }
 .q-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
@@ -274,7 +274,9 @@ header a.back:hover, header a.back:focus-visible { opacity: 1; }
 .q-totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: baseline; border-top: 1px solid var(--ink-line); padding-top: 18px; }
 .q-totals .k { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); display: inline-flex; align-items: center; gap: 8px; }
 .q-monthly { font-size: clamp(44px, 4.4vw, 56px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--lime); text-align: right; }
-.q-monthly.bump, .q-bar-total.bump { animation: bump 0.4s ease; }
+.q-monthly.bump, .q-once.bump, .q-bar-total.bump { animation: bump 0.4s ease; }
+/* the Monthly and One time filters show only their own total */
+.q-totals[data-filter="monthly"] .t-once, .q-totals[data-filter="once"] .t-mo { display: none; }
 @keyframes bump { 40% { transform: scale(1.08); } }
 .q-once { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-align: right; }
 .min-tag { grid-column: 1 / -1; justify-self: end; font-size: 13px; font-weight: 600; color: var(--ink-mute); margin-top: -4px; }
@@ -375,7 +377,7 @@ footer .credit:hover { color: var(--lime); }
 @media (prefers-reduced-motion: reduce) {
   .btn, .svc, .quote { transition: none; }
   .btn:hover { transform: none; }
-  .q-item, .q-monthly.bump, .q-bar-total.bump { animation: none; }
+  .q-item, .q-monthly.bump, .q-once.bump, .q-bar-total.bump { animation: none; }
   .ghost, .ghost.land, .ghost.back, .ghost.lifted { transition: none; transform: none; }
   .step-grip { animation: none; }
   body::after, body.is-dragging::after { transition: none; }
@@ -1025,10 +1027,10 @@ footer .credit:hover { color: var(--lime); }
           <p class="bundle" id="q-bundle" hidden></p>
         </div>
 
-        <div class="q-totals">
-          <span class="k"><span class="q-dot mo" aria-hidden="true"></span>Monthly</span><span class="q-monthly" id="q-monthly">$0</span>
-          <span class="min-tag" id="q-min" hidden>$300 monthly minimum</span>
-          <span class="k"><span class="q-dot once" aria-hidden="true"></span>One time</span><span class="q-once" id="q-once">$0</span>
+        <div class="q-totals" id="q-totals" data-filter="all">
+          <span class="k t-mo"><span class="q-dot mo" aria-hidden="true"></span>Monthly</span><span class="q-monthly t-mo" id="q-monthly">$0</span>
+          <span class="min-tag t-mo" id="q-min" hidden>$300 monthly minimum</span>
+          <span class="k t-once"><span class="q-dot once" aria-hidden="true"></span>One time</span><span class="q-once t-once" id="q-once">$0</span>
         </div>
         <p class="q-note">Starting prices for planning. Volume pricing from 25 devices. Your final price is confirmed in a written quote.</p>
         <div class="q-actions">
@@ -1254,6 +1256,7 @@ function startBuilder() {
       b.disabled = counts[b.dataset.filter] === 0;
     });
     list.dataset.filter = filter;
+    $('#q-totals').dataset.filter = filter;
     $('#q-empty').hidden = n > 0;
     $('#q-count').textContent = n + (n === 1 ? ' service' : ' services');
     $('#q-bar-count').textContent = n;
@@ -1292,7 +1295,7 @@ function startBuilder() {
     var send = $('#q-send');
     send.setAttribute('aria-disabled', n ? 'false' : 'true');
     send.href = mailto(t);
-    if (changed) { bump($('#q-monthly')); bump($('#q-bar-total')); }
+    if (changed) { bump($(filter === 'once' ? '#q-once' : '#q-monthly')); bump($('#q-bar-total')); }
     save();
   }
 
