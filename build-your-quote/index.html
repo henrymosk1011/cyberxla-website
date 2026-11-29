@@ -255,11 +255,9 @@ header a.back:hover, header a.back:focus-visible { opacity: 1; }
 .q-filter button[aria-pressed="true"] .q-dot.once { box-shadow: inset 0 0 0 2px var(--ink); }
 .q-list { display: flex; flex-direction: column; gap: 6px; }
 .q-list[data-filter="monthly"] .q-item[data-kind="once"], .q-list[data-filter="once"] .q-item[data-kind="monthly"] { display: none; }
-.q-item { position: relative; }
-.q-item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--lime); }
-.q-item[data-kind="once"]::before { background: #C9CED2; opacity: 0.55; }
 .q-item { display: flex; align-items: center; gap: 10px; background: rgba(240, 237, 228, 0.06); border-radius: 12px; padding: 10px 8px 10px 14px; animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.2); }
-.q-item .n { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.q-item .n { position: relative; flex: 1; min-width: 0; padding-left: 15px; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.q-item .n > .q-dot { position: absolute; left: 0; top: calc((1.25em - 8px) / 2); }
 .q-item .n small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-mute); margin-top: 2px; }
 .q-item .p { font-size: 15px; font-weight: 700; white-space: nowrap; text-align: right; }
 .q-item .p small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-mute); }
@@ -1236,7 +1234,7 @@ function startBuilder() {
     $$('#q-list .q-item').forEach(function (li) { existing[li.dataset.id] = li; });
     state.items.forEach(function (id) {
       var s = svcs[id], li = existing[id] || row(s);
-      li.querySelector('.n').innerHTML = '';
+      li.querySelector('.n').innerHTML = '<span class="q-dot ' + (isMonthly(s) ? 'mo' : 'once') + '" aria-hidden="true"></span>';
       li.querySelector('.n').appendChild(document.createTextNode(s.name));
       var sm = document.createElement('small'); sm.textContent = detail(s); li.querySelector('.n').appendChild(sm);
       li.querySelector('.p').innerHTML = !s.price ? 'Free' : (s.from ? 'from ' : '') + money(cost(s)) + '<small>' + (isMonthly(s) ? 'per month' : 'one time') + '</small>';
